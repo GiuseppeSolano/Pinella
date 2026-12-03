@@ -57,6 +57,29 @@ class Game:
         self.res[(0,"spades")]   = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
         self.res[(0,"clubs")]    = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
 
+    def compute_cards_layout_large(self, num_cards, rect):
+        if num_cards==0:
+            return []
+        
+        card_w = 116
+        card_h = rect.h
+        rect_w = rect.w
+        spacing = 10
+
+        while(True):
+            l = card_w*num_cards + spacing*(num_cards-1)
+            if l < rect_w:
+                break
+            spacing -= 1
+        x = rect.x + (rect_w - l)//2
+        y = rect.y
+        res = []
+        for i in range(num_cards):
+            res.append(pygame.Rect(x,rect.y,card_w,card_h))
+            x += (spacing + card_w)
+        return res
+            
+    # Called when left mouse button is pressed and send to the engine the move that the player wants to make
     def check_collisions(self, mouse_pos):
         move = {}
         for k,rect in self.rects.items():
@@ -73,8 +96,11 @@ class Game:
             return
         self.engine.apply_move(move)
 
-    def select_card(self, mouse_pos):
+
+    # Called to detect wich card has been clicked
+    def select_card(self, mouse_pos, rect, num_cards):
         pass
+
 
             
     def event_handler(self):
@@ -147,15 +173,6 @@ class Game:
 
         deck_info = self.engine.get_deck()
         self.draw_deck(deck_info,self.rects["deck"])
-
-        """
-        card = {
-            "back": "red",
-            "rank": 12,
-            "suit": "diamonds"
-        } 
-        self.draw_card(card,True,200,200,112,160)
-        """
 
         self.draw_list_cards_large(True, self.engine.get_player_hand(0),self.rects["player_hand"])
         self.draw_list_cards_large(False, self.engine.get_player_hand(1),self.rects["opponent_hand"])
