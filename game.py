@@ -90,19 +90,25 @@ class Game:
                         "type": "draw"
                     }
                 elif k == "player_hand":
-                    print("hand clicked")
-                    self.select_card(mouse_pos)
+                    a = self.select_card(mouse_pos, self.rects["player_hand"],self.num_cards_player)
+                    print(a)
         if len(move)==0:
             return
         self.engine.apply_move(move)
 
 
     # Called to detect wich card has been clicked
+    # returns: -1 if not valid selection, else the index of the card
+    # TODO: written in HORRIBLE WAY
     def select_card(self, mouse_pos, rect, num_cards):
-        pass
-
-
+        positions = self.compute_cards_layout_large(num_cards,rect)
+        mouse_x = mouse_pos[0]
+        for i in range(num_cards-1, -1,-1):
+            if mouse_x > positions[i].x and mouse_x < positions[i].x + positions[i].w:
+                return i
+        return -1
             
+
     def event_handler(self):
         for e in pygame.event.get():
             if e.type == MOUSEBUTTONDOWN:
@@ -144,32 +150,11 @@ class Game:
 
 
     def draw_list_cards_large(self, is_face_up, list_cards, rect):
+        self.num_cards_player = len(list_cards)
         positions = self.compute_cards_layout_large(len(list_cards),rect)
         for i in range(len(list_cards)):
             self.draw_card(list_cards[i],is_face_up, positions[i])
         
-    def draw_list_cards_large_old(self, is_face_up, list_cards, rect):
-        num_cards = len(list_cards)
-        self.num_cards_player = num_cards
-        if num_cards==0:
-            return
-        
-        card_w = 116
-        card_h = rect.h
-        rect_w = rect.w
-        spacing = 10
-
-        while(True):
-            l = card_w*num_cards + spacing*(num_cards-1)
-            if l < rect_w:
-                break
-            spacing -= 1
-        x = rect.x + (rect_w - l)//2
-        y = rect.y
-        #print(l, rect.w, x)
-        for i in range(num_cards):
-            self.draw_card(list_cards[i],is_face_up, x,y,card_w,card_h)
-            x += (spacing + card_w)
 
 
 
