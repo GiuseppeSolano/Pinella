@@ -111,27 +111,27 @@ class Game:
             if e.type == QUIT:
                 self.running = False
 
-    def draw_card(self, info, is_face_up, x,y,w,h):        
+    def draw_card(self, info, is_face_up, rect):        
         if not is_face_up:
             back_color = "back_" + info["back"]
             if back_color not in self.res:
-                tmp = pygame.transform.scale(self.res["empty_card"],(w,h))
-                self.screen.blit(tmp, pygame.Rect(x,y, w,h))
+                tmp = pygame.transform.scale(self.res["empty_card"],(rect.w,rect.h))
+                self.screen.blit(tmp, rect)
                 return
 
-            tmp = pygame.transform.scale(self.res[back_color],(w,h))
-            self.screen.blit(tmp, pygame.Rect(x,y, w,h))
+            tmp = pygame.transform.scale(self.res[back_color],(rect.w,rect.h))
+            self.screen.blit(tmp, rect)
             return
             
         info = (info["rank"],info["suit"])
         
         if info not in self.res:
-            tmp = pygame.transform.scale(self.res["empty_card"],(w,h))
-            self.screen.blit(tmp, pygame.Rect(x,y, w,h))
+            tmp = pygame.transform.scale(self.res["empty_card"],(rect.w,rect.h))
+            self.screen.blit(tmp, rect)
             return
         
-        tmp = pygame.transform.scale(self.res[info],(w,h))
-        self.screen.blit(tmp, pygame.Rect(x,y, w,h))
+        tmp = pygame.transform.scale(self.res[info],(rect.w,rect.h))
+        self.screen.blit(tmp, rect)
         return
 
     def draw_deck(self, info, rect):
@@ -144,6 +144,11 @@ class Game:
 
 
     def draw_list_cards_large(self, is_face_up, list_cards, rect):
+        positions = self.compute_cards_layout_large(len(list_cards),rect)
+        for i in range(len(list_cards)):
+            self.draw_card(list_cards[i],is_face_up, positions[i])
+        
+    def draw_list_cards_large_old(self, is_face_up, list_cards, rect):
         num_cards = len(list_cards)
         self.num_cards_player = num_cards
         if num_cards==0:
