@@ -99,12 +99,11 @@ class Game:
 
     # Called to detect wich card has been clicked
     # returns: -1 if not valid selection, else the index of the card
-    # TODO: written in HORRIBLE WAY
     def select_card(self, mouse_pos, rect, num_cards):
         positions = self.compute_cards_layout_large(num_cards,rect)
-        mouse_x = mouse_pos[0]
+        mouse_x, mouse_y = mouse_pos
         for i in range(num_cards-1, -1,-1):
-            if mouse_x > positions[i].x and mouse_x < positions[i].x + positions[i].w:
+            if positions[i].collidepoint(mouse_pos):
                 return i
         return -1
             
