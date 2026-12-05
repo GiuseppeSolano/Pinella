@@ -10,6 +10,8 @@ class Player:
     def get_hand(self):
         return [(card.to_dict() | {"sel": sel}) for card, sel in self.hand]
         
+    def select_card(self, index):
+        self.hand[index][1] = not self.hand[index][1]
 
     def __str__(self):
         tmp = ""

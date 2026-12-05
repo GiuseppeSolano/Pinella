@@ -34,6 +34,7 @@ class Game:
             "opponent_hand": pygame.Rect(10, 10, self.scr_w - 20, card_h)
         }
 
+
     def load_resources(self):
         background_sur = pygame.image.load("res/table.png")
         template = pygame.image.load("res/cards.png")
@@ -57,6 +58,7 @@ class Game:
         self.res[(0,"spades")]   = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
         self.res[(0,"clubs")]    = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
 
+
     def compute_cards_layout_large(self, num_cards, selected, rect):
         if num_cards==0:
             return []
@@ -79,6 +81,7 @@ class Game:
             res.append(pygame.Rect(x,y,card_w,card_h))
             x += (spacing + card_w)
         return res
+
             
     # Called when left mouse button is pressed and send to the engine the move that the player wants to make
     def check_collisions(self, mouse_pos):
@@ -91,11 +94,16 @@ class Game:
                         "type": "draw"
                     }
                 elif k == "player_hand":
-                    a = self.select_card(mouse_pos, self.rects["player_hand"])
-                    print(a)
+                    index = self.select_card(mouse_pos, self.rects["player_hand"])
+                    if index == -1:
+                        return
+                    move = {
+                        "type": "card_selection",
+                        "index": index
+                    }
         if len(move)==0:
             return
-        self.engine.apply_move(move)
+        self.engine.apply_move(move, self.player)
 
 
     # Called to detect wich card has been clicked
@@ -145,6 +153,7 @@ class Game:
         self.screen.blit(tmp, rect)
         return
 
+
     def draw_deck(self, info, rect):
         color_deck = info["back"]
         if color_deck=="":
@@ -179,13 +188,16 @@ class Game:
         self.player_num_cards = len(self.player_hand)
         self.selected_cards = [card_info["sel"] for card_info in self.player_hand]
 
+
     def close_game(self):
         pygame.quit()
     
+
     def debug(self):
         print("Number of card of player:",self.player_num_cards)
         for card in self.player_hand:
             print(card)
+
 
     def run(self):
         while self.running:

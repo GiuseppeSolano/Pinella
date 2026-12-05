@@ -37,7 +37,7 @@ class Engine:
 
 
     def give_player_cards(self, player, cards):
-        cards = [(c,0) for c in cards]
+        cards = [[c,0] for c in cards]
         self.players[player].hand = self.players[player].hand + cards
 
 
@@ -64,15 +64,17 @@ class Engine:
 
 
 
-    def apply_move(self, move):
+    def apply_move(self, move, player):
         type = move["type"]
-        if type not in {"draw"}:
+        if type not in {"draw","card_selection"}:
             print("Invalid move")
             return
         if type == "draw":
             if not self.is_valid_draw():
                 print("Cannot draw")
             self.apply_draw()
+        if type == "card_selection":
+            self.players[player].select_card(move["index"])
 
     def get_deck(self):
         return self.deck.to_dict()
