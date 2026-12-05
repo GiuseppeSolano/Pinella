@@ -57,9 +57,7 @@ class Game:
         self.res[(0,"spades")]   = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
         self.res[(0,"clubs")]    = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
 
-    def compute_cards_layout_large(self, rect):
-        num_cards = self.player_num_cards
-        selected = self.selected_cards
+    def compute_cards_layout_large(self, num_cards, selected, rect):
         if num_cards==0:
             return []
         
@@ -154,7 +152,9 @@ class Game:
 
 
     def draw_list_cards_large(self, is_face_up, list_cards, rect):
-        positions = self.compute_cards_layout_large(rect)
+        num_cards = len(list_cards)
+        sel = self.selected_cards if is_face_up else [0]*num_cards
+        positions = self.compute_cards_layout_large(num_cards, sel, rect)
         for i in range(len(list_cards)):
             self.draw_card(list_cards[i],is_face_up, positions[i])
         
