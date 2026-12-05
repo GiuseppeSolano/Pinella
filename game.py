@@ -18,6 +18,7 @@ class Game:
         
         self.screen = pygame.display.set_mode((self.scr_w,self.scr_h))
         self.player = 0
+        self.player_num_cards = 0
 
         self.clock = pygame.time.Clock()
         pygame.display.set_caption("Pinella")
@@ -56,7 +57,9 @@ class Game:
         self.res[(0,"spades")]   = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
         self.res[(0,"clubs")]    = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
 
-    def compute_cards_layout_large(self, num_cards, selected, rect):
+    def compute_cards_layout_large(self, rect):
+        num_cards = self.player_num_cards
+        selected = self.selected_cards
         if num_cards==0:
             return []
         
@@ -100,8 +103,7 @@ class Game:
     # Called to detect wich card has been clicked
     # returns: -1 if not valid selection, else the index of the card
     def select_card(self, mouse_pos, rect):
-        print(self.num_cards_player, self.selected)
-        positions = self.compute_cards_layout_large(self.num_cards_player,self.selected, rect)
+        positions = self.compute_cards_layout_large(rect)
         for i in range(self.num_cards_player-1, -1,-1):
             if positions[i].collidepoint(mouse_pos):
                 return i
@@ -152,10 +154,7 @@ class Game:
 
 
     def draw_list_cards_large(self, is_face_up, list_cards, rect):
-        selected = [card_info["sel"] for card_info in list_cards]
-        self.num_cards_player = len(list_cards)
-        self.selected = selected
-        positions = self.compute_cards_layout_large(len(list_cards),selected,rect)
+        positions = self.compute_cards_layout_large(rect)
         for i in range(len(list_cards)):
             self.draw_card(list_cards[i],is_face_up, positions[i])
         
@@ -176,6 +175,7 @@ class Game:
     def update(self):
         self.player_hand = self.engine.get_player_hand(self.player)
         self.player_num_cards = len(self.player_hand)
+        self.selected_cards = [card_info["sel"] for card_info in self.player_hand]
 
     def close_game(self):
         pygame.quit()
