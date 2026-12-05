@@ -78,10 +78,13 @@ class Engine:
         return self.deck.to_dict()
 
     
+    # Find in the player Class the info on the hand
+    # return a list of dict with
+    #  rank, suit, back, sel
     def get_player_hand(self, player):
         return self.players[player].get_hand()
 
-
 """
-m = Master("pinella")
-m.loop()"""
+engine = Engine("pinella")
+print(engine.get_player_hand(0))
+"""

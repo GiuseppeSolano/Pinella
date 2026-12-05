@@ -18,7 +18,6 @@ class Game:
         
         self.screen = pygame.display.set_mode((self.scr_w,self.scr_h))
         self.player = 0
-        self.num_cards_player = 0
 
         self.clock = pygame.time.Clock()
         pygame.display.set_caption("Pinella")
@@ -30,7 +29,7 @@ class Game:
         card_h = 160
         self.rects = {
             "deck":          pygame.Rect(10, self.scr_h//2-card_h//2 ,card_w,card_h),
-            "player_hand":   pygame.Rect(10, self.scr_h - card_h -10, self.scr_w - 20, card_h),
+            "player_hand":   pygame.Rect(10, self.scr_h - card_h -10-40, self.scr_w - 20, card_h+40),
             "opponent_hand": pygame.Rect(10, 10, self.scr_w - 20, card_h)
         }
 
@@ -57,12 +56,12 @@ class Game:
         self.res[(0,"spades")]   = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
         self.res[(0,"clubs")]    = template.subsurface(pygame.Rect(0,card_h*5,card_w,card_h))
 
-    def compute_cards_layout_large(self, num_cards, rect):
+    def compute_cards_layout_large(self, num_cards, selected, rect):
         if num_cards==0:
             return []
         
         card_w = 116
-        card_h = rect.h
+        card_h = 160
         rect_w = rect.w
         spacing = 10
 
@@ -75,7 +74,8 @@ class Game:
         y = rect.y
         res = []
         for i in range(num_cards):
-            res.append(pygame.Rect(x,rect.y,card_w,card_h))
+            y = rect.y if (selected[i]) else rect.y + rect.h - card_h
+            res.append(pygame.Rect(x,y,card_w,card_h))
             x += (spacing + card_w)
         return res
             
@@ -90,7 +90,7 @@ class Game:
                         "type": "draw"
                     }
                 elif k == "player_hand":
-                    a = self.select_card(mouse_pos, self.rects["player_hand"],self.num_cards_player)
+                    a = self.select_card(mouse_pos, self.rects["player_hand"])
                     print(a)
         if len(move)==0:
             return
@@ -99,10 +99,10 @@ class Game:
 
     # Called to detect wich card has been clicked
     # returns: -1 if not valid selection, else the index of the card
-    def select_card(self, mouse_pos, rect, num_cards):
-        positions = self.compute_cards_layout_large(num_cards,rect)
-        mouse_x, mouse_y = mouse_pos
-        for i in range(num_cards-1, -1,-1):
+    def select_card(self, mouse_pos, rect):
+        print(self.num_cards_player, self.selected)
+        positions = self.compute_cards_layout_large(self.num_cards_player,self.selected, rect)
+        for i in range(self.num_cards_player-1, -1,-1):
             if positions[i].collidepoint(mouse_pos):
                 return i
         return -1
@@ -110,6 +110,9 @@ class Game:
 
     def event_handler(self):
         for e in pygame.event.get():
+            if e.type == KEYDOWN:
+                if e.key == K_h:
+                    self.debug()
             if e.type == MOUSEBUTTONDOWN:
                 if e.dict["button"]==1:
                     self.check_collisions(e.dict["pos"])
@@ -149,12 +152,13 @@ class Game:
 
 
     def draw_list_cards_large(self, is_face_up, list_cards, rect):
+        selected = [card_info["sel"] for card_info in list_cards]
         self.num_cards_player = len(list_cards)
-        positions = self.compute_cards_layout_large(len(list_cards),rect)
+        self.selected = selected
+        positions = self.compute_cards_layout_large(len(list_cards),selected,rect)
         for i in range(len(list_cards)):
             self.draw_card(list_cards[i],is_face_up, positions[i])
         
-
 
 
     def render(self):
@@ -170,11 +174,16 @@ class Game:
         
 
     def update(self):
-        return
+        self.player_hand = self.engine.get_player_hand(self.player)
+        self.player_num_cards = len(self.player_hand)
 
     def close_game(self):
         pygame.quit()
     
+    def debug(self):
+        print("Number of card of player:",self.player_num_cards)
+        for card in self.player_hand:
+            print(card)
 
     def run(self):
         while self.running:
