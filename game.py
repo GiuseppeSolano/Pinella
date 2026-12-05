@@ -101,8 +101,10 @@ class Game:
     # Called to detect wich card has been clicked
     # returns: -1 if not valid selection, else the index of the card
     def select_card(self, mouse_pos, rect):
-        positions = self.compute_cards_layout_large(rect)
-        for i in range(self.num_cards_player-1, -1,-1):
+        num_cards = self.player_num_cards
+        sel       = self.selected_cards
+        positions = self.compute_cards_layout_large(num_cards, sel, rect)
+        for i in range( len(self.player_hand)-1, -1,-1):
             if positions[i].collidepoint(mouse_pos):
                 return i
         return -1
@@ -118,6 +120,7 @@ class Game:
                     self.check_collisions(e.dict["pos"])
             if e.type == QUIT:
                 self.running = False
+
 
     def draw_card(self, info, is_face_up, rect):        
         if not is_face_up:
@@ -157,7 +160,6 @@ class Game:
         positions = self.compute_cards_layout_large(num_cards, sel, rect)
         for i in range(len(list_cards)):
             self.draw_card(list_cards[i],is_face_up, positions[i])
-        
 
 
     def render(self):
