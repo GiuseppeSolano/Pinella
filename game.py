@@ -36,7 +36,7 @@ class Game:
 
 
     def load_resources(self):
-        background_sur = pygame.image.load("res/table.png")
+        background_sur = pygame.image.load("res/table_traces.png")
         template = pygame.image.load("res/cards.png")
 
         card_w = 56

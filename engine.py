@@ -24,7 +24,6 @@ class Engine:
         self.deck.shuffle()
         self.give_player_cards(0,self.deck.draw_card(13))
         self.give_player_cards(1,self.deck.draw_card(13))
-        print(self.players[0])
 
 
     def __str__(self):
