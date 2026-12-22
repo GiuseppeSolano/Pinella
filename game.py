@@ -13,8 +13,8 @@ class Game:
         self.running = True
         self.engine = Engine("pinella")
 
-        self.scr_w = 1080
-        self.scr_h = 720
+        self.scr_w = 1920
+        self.scr_h = 1080
         
         self.screen = pygame.display.set_mode((self.scr_w,self.scr_h))
         self.player = 0
@@ -26,7 +26,7 @@ class Game:
         self.load_rects()
 
     def load_rects(self):
-        card_w = 116
+        card_w = 112
         card_h = 160
         self.rects = {
             "deck":          pygame.Rect(10, self.scr_h//2-card_h//2 ,card_w,card_h),
@@ -63,7 +63,7 @@ class Game:
         if num_cards==0:
             return []
         
-        card_w = 116
+        card_w = 112
         card_h = 160
         rect_w = rect.w
         spacing = 10
@@ -89,7 +89,6 @@ class Game:
         for k,rect in self.rects.items():
             if rect.collidepoint(mouse_pos):
                 if k == "deck":
-                    print("deck clicked")
                     move = {
                         "type": "draw"
                     }
@@ -121,6 +120,8 @@ class Game:
     def event_handler(self):
         for e in pygame.event.get():
             if e.type == KEYDOWN:
+                if e.key == K_q:
+                    self.running = False
                 if e.key == K_h:
                     self.debug()
             if e.type == MOUSEBUTTONDOWN:
@@ -172,7 +173,8 @@ class Game:
 
 
     def render(self):
-        self.screen.blit(self.res["background"], pygame.Rect(0,0,1080,720))
+        tmp = pygame.transform.scale(self.res["background"],(self.scr_w,self.scr_h))
+        self.screen.blit(tmp, pygame.Rect(0,0,self.scr_w,self.scr_h))
 
         deck_info = self.engine.get_deck()
         self.draw_deck(deck_info,self.rects["deck"])
