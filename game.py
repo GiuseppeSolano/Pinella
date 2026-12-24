@@ -103,7 +103,8 @@ class Game:
                     }
                 elif k == "player_meld_area":
                     move = {
-                        "type": "meld"
+                        "type": "meld",
+                        "player": self.player,
                     }
         if len(move)==0:
             return

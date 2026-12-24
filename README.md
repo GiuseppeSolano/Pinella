@@ -10,3 +10,6 @@ The scope of this project is to implement a fully working card game called `Pine
 ## Structure of the main files of the code:
 - `game.py`: is the file that dispay the game to the user, should not know nothing about the rules of the game
 - `engine.py`: is the one that knows the rules of the game
+
+## Todo:
+- Change the structure of the move dict to have type and info, in order to give the same output

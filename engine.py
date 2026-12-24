@@ -35,6 +35,29 @@ class Engine:
         return tmp
 
 
+    # This function is called by Game to apply the wanted move in the type.
+    # Move is a dict with the mandatory type, and other specific
+    # TODO: return the info for game to react to positive and negative output
+    def apply_move(self, move, player):
+        type = move["type"]
+        if type not in {"draw","card_selection","meld"}:
+            print("Invalid move")
+            return
+        if type == "draw":
+            if not self.is_valid_draw():
+                print("Cannot draw")
+            self.apply_draw()
+        elif type == "card_selection":
+            self.players[player].select_card(move["index"])
+        elif type == "meld":
+            self.meld(move["player"])
+
+
+    def meld(self, player):
+        cards = self.players[player].get_selected_cards()
+        print(cards)
+        
+
     def give_player_cards(self, player, cards):
         cards = [[c,0] for c in cards]
         self.players[player].hand = self.players[player].hand + cards
@@ -62,19 +85,7 @@ class Engine:
         return True
 
 
-
-    def apply_move(self, move, player):
-        type = move["type"]
-        if type not in {"draw","card_selection"}:
-            print("Invalid move")
-            return
-        if type == "draw":
-            if not self.is_valid_draw():
-                print("Cannot draw")
-            self.apply_draw()
-        if type == "card_selection":
-            self.players[player].select_card(move["index"])
-
+    # Used to print the info of the deck
     def get_deck(self):
         return self.deck.to_dict()
 

@@ -9,6 +9,9 @@ class Player:
 
     def get_hand(self):
         return [(card.to_dict() | {"sel": sel}) for card, sel in self.hand]
+
+    def get_selected_cards(self):
+        return [(card.to_dict() | {"sel": sel, "index":i}) for i,(card, sel) in enumerate(self.hand) if sel]
         
     def select_card(self, index):
         self.hand[index][1] = not self.hand[index][1]
