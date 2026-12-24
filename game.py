@@ -31,7 +31,8 @@ class Game:
         self.rects = {
             "deck":          pygame.Rect(10, self.scr_h//2-card_h//2 ,card_w,card_h),
             "player_hand":   pygame.Rect(10, self.scr_h - card_h -10-40, self.scr_w - 20, card_h+40),
-            "opponent_hand": pygame.Rect(10, 10, self.scr_w - 20, card_h)
+            "opponent_hand": pygame.Rect(10, 10, self.scr_w - 20, card_h),
+            "player_meld_area": pygame.Rect(10, self.scr_h - 2*card_h-10-40-20, self.scr_w-20, card_h)
         }
 
 
@@ -99,6 +100,10 @@ class Game:
                     move = {
                         "type": "card_selection",
                         "index": index
+                    }
+                elif k == "player_meld_area":
+                    move = {
+                        "type": "meld"
                     }
         if len(move)==0:
             return
