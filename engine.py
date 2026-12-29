@@ -2,6 +2,8 @@ from player import Player
 from deck   import Deck
 from enum import Enum
 
+from rules import *
+
 """
 Goal of the game:
 Clear your hand by discarding your last card
@@ -53,11 +55,20 @@ class Engine:
             self.meld(move["player"])
 
 
+    # This function apply the meld on the selected card
+    # cards are dict with: rank, suit, sel, index
     def meld(self, player):
         cards = self.players[player].get_selected_cards()
-        print(cards)
+        print(self.is_valid_meld(cards))
         
+    def is_valid_meld(self, cards):
+        if len(cards)<3:
+            return False
 
+        return is_tris(cards)
+
+
+        
     def give_player_cards(self, player, cards):
         cards = [[c,0] for c in cards]
         self.players[player].hand = self.players[player].hand + cards
